@@ -1,0 +1,12 @@
+import { Router } from 'express';
+import { addMember, createProject, deleteProject, getProject, listProjects, projectRules, updateProject } from '../controllers/projectController.js';
+import { validate } from '../middleware/validate.js';
+import { protect } from '../middleware/auth.js';
+const router = Router();
+router.use(protect);
+router.route('/').get(listProjects).post(projectRules, validate, createProject);
+router.get('/:projectId', getProject);
+router.patch('/:projectId', updateProject);
+router.delete('/:projectId', deleteProject);
+router.post('/:projectId/members', addMember);
+export default router;

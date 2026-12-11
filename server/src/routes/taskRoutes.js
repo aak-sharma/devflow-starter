@@ -1,0 +1,12 @@
+import { Router } from 'express';
+import { addComment, createTask, deleteTask, listTasks, taskRules, updateTask } from '../controllers/taskController.js';
+import { validate } from '../middleware/validate.js';
+import { protect } from '../middleware/auth.js';
+const router = Router();
+router.use(protect);
+router.get('/project/:projectId', listTasks);
+router.post('/project/:projectId', taskRules, validate, createTask);
+router.patch('/:taskId', updateTask);
+router.delete('/:taskId', deleteTask);
+router.post('/:taskId/comments', addComment);
+export default router;
