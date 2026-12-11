@@ -15,7 +15,7 @@ The application focuses on clean architecture, REST API development, authenticat
 ### Project Management
 - Create and manage projects.
 - Organize work within individual project workspaces.
-- Restrict project access to authorized members.
+- Restrict project access to authorized users.
 
 ### Issue and Task Management
 - Create and edit issues.
@@ -30,7 +30,7 @@ The application focuses on clean architecture, REST API development, authenticat
 
 ### Dashboard
 - View project and task information.
-- Access the project workspace and task board.
+- Access project workspaces and task boards.
 
 ## Tech Stack
 
@@ -41,39 +41,36 @@ The application focuses on clean architecture, REST API development, authenticat
 | Database | MongoDB, Mongoose |
 | Authentication | JWT, bcrypt |
 | API Testing | Node.js Test Runner, Supertest |
-| Development Tools | Git, GitHub, VS Code, npm |
+| Development Tools | Git, GitHub, VS Code, Code0, npm |
 
 ## Application Architecture
 
 ```text
-                 ┌─────────────────────┐
-                 │     React Client    │
-                 │    (Vite Frontend)  │
-                 └──────────┬──────────┘
-                            │ HTTP Requests
-                            ▼
-                 ┌─────────────────────┐
-                 │    Express Server   │
-                 │      REST API       │
-                 └──────────┬──────────┘
-                            │
-             ┌──────────────┼──────────────┐
-             ▼              ▼              ▼
-        Authentication  Project API    Task API
-             │              │              │
-             └──────────────┼──────────────┘
-                            ▼
-                 ┌─────────────────────┐
-                 │      MongoDB        │
-                 │   Mongoose Models   │
-                 └─────────────────────┘
+                 React Client
+                (Vite Frontend)
+                       |
+                       | HTTP Requests
+                       v
+                Express Server
+                   REST API
+                       |
+          +------------+------------+
+          |            |            |
+          v            v            v
+    Authentication  Project API   Task API
+          |            |            |
+          +------------+------------+
+                       |
+                       v
+                    MongoDB
+                Mongoose Models
 ```
 
 ## Project Structure
 
 ```text
-devflow/
-│
+devflow-starter/
+|
 ├── client/
 │   ├── src/
 │   │   ├── components/
@@ -82,7 +79,7 @@ devflow/
 │   │   └── ...
 │   ├── package.json
 │   └── ...
-│
+|
 ├── server/
 │   ├── src/
 │   │   ├── controllers/
@@ -93,17 +90,21 @@ devflow/
 │   ├── tests/
 │   ├── .env.example
 │   └── package.json
-│
+|
 ├── docs/
 │   ├── TEST_PLAN.md
-│   └── AI_USAGE_LOG.md
-│
+│   ├── ASSESSMENT_APPROACH.md
+│   ├── DEMO_SCRIPT.md
+│   └── PROJECT_WALKTHROUGH.md
+|
+├── photos/
+├── .github/
+│   └── copilot-instructions.md
+├── AI_USAGE_LOG.md
 ├── .gitignore
 ├── package.json
 └── README.md
 ```
-
-*The structure above is a high-level overview. Update it if your actual folder or file names differ.*
 
 ## Getting Started
 
@@ -119,15 +120,13 @@ Make sure you have the following installed:
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/devflow.git
-cd devflow
+git clone https://github.com/aak-sharma/devflow-starter.git
+cd devflow-starter
 ```
-
-Replace `YOUR_USERNAME` with your GitHub username and use the actual repository URL after publishing.
 
 ### 2. Install Dependencies
 
-Install the root dependencies:
+From the project root, run:
 
 ```bash
 npm install
@@ -135,17 +134,15 @@ npm install
 
 ### 3. Configure Environment Variables
 
-Create a `.env` file inside the `server` directory using the provided example:
+Create a `.env` file inside the `server` directory using the provided example.
 
-```bash
-cd server
-```
+In Windows PowerShell, from the project root:
 
 ```powershell
-Copy-Item .env.example .env
+Copy-Item server/.env.example server/.env
 ```
 
-Configure the following environment variables in `server/.env`:
+Configure the following variables in `server/.env`:
 
 ```env
 PORT=5000
@@ -161,7 +158,7 @@ CLIENT_URL=http://localhost:5173
 ```
 
 **Important:**
-- Replace the example values with your own configuration.
+- Replace example values with your own configuration.
 - Use separate development and test databases.
 - Never commit `.env` files or database credentials to GitHub.
 - Keep `JWT_SECRET` private.
@@ -197,17 +194,22 @@ The automated test suite uses the Node.js test runner and Supertest to verify:
 - Health endpoint response.
 - User registration.
 - Project and task workflows.
-- Project membership access control.
+- Cross-user access control.
 - Weak password rejection.
 - Invalid task status validation.
+- Acceptance of passwords at the 72-byte UTF-8 boundary.
+- Rejection of registration passwords exceeding 72 UTF-8 bytes.
+- Rejection of oversized login passwords.
+
+**Latest verified result:** 7 tests passed, 0 failed, and 0 skipped.
 
 The tests require a configured `TEST_MONGODB_URI` pointing to a dedicated test database. Keep test data separate from development data and never commit database credentials.
 
-The current automated suite covers selected API workflows. Additional manual regression testing is documented in [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md).
+The automated backend suite covers selected API workflows. Additional manual regression testing is documented in [docs/TEST_PLAN.md](docs/TEST_PLAN.md).
 
 ## Manual Verification
 
-The following workflows have been manually checked during development:
+The following workflows were manually checked during development:
 
 | Test Scenario | Result |
 |---|---|
@@ -223,42 +225,54 @@ The following workflows have been manually checked during development:
 
 ## Screenshots
 
-
-## Screenshots
-
 ### 1. User Registration
+
 ![DevFlow Registration](./photos/register.png)
 
 ### 2. Dashboard
+
 ![DevFlow Dashboard](./photos/dashboard.png)
 
 ### 3. Project Creation
+
 ![Creating a Project](./photos/creating%20a%20project.png)
 
 ### 4. Project Workspace
+
 ![DevFlow Project Workspace](./photos/project%20workspace.png)
 
 ### 5. Issue Details
+
 ![DevFlow Issue Details](./photos/issue.png)
 
 ## Code0 AI-Assisted Development
 
-AI-assisted development tools were used during the development and debugging process.
+The Code0 VS Code extension was used during development to assist with repository understanding, authentication security review, implementation, and testing.
 
-The `docs/AI_USAGE_LOG.md` file documents actual Code0 extension sessions, including:
+Three development activities were documented:
 
-- Development task or problem.
-- Prompt or instruction provided.
-- Files or components affected.
-- Suggested changes.
-- Independent verification and final outcome.
+### Activity 1 – Repository Understanding and Architecture
+- Used Code0 to analyze the MERN project structure and establish repository-specific development instructions.
+- Created `.github/copilot-instructions.md`.
+- Independently reviewed the Git diff and verified that no application source files or dependencies were changed during this documentation-only activity.
 
-Only include sessions that were genuinely performed using the Code0 VS Code extension. Review and update this document before submission.
+### Activity 2 – Authentication Security Review and Debugging
+- Used Code0 Security Reviewer to examine authentication, JWT handling, password security, rate limiting, and sensitive data exposure.
+- Identified the bcrypt 72-byte password limitation and other potential security improvements.
+- Independently inspected the authentication controller, user model, token utility, middleware, and frontend authentication context.
+- Implemented UTF-8 byte-length validation for registration and login passwords.
+
+### Activity 3 – Test Coverage and Quality Review
+- Used Code0 to add regression tests for the bcrypt password-length boundary.
+- Added tests for valid 72-byte passwords and oversized registration and login passwords.
+- Independently ran the backend test suite and verified that all 7 tests passed.
+
+The complete activity descriptions, verification steps, outcomes, and reflection are documented in [`AI_USAGE_LOG.md`](./AI_USAGE_LOG.md).
 
 ## Known Limitations
 
 - The application currently focuses on core project and issue management workflows.
-- The automated backend tests cover selected API scenarios rather than every possible application workflow.
+- Automated backend tests cover selected API scenarios rather than every possible application workflow.
 - Additional testing and feature enhancements may be required for production-scale deployment.
 
 ## Future Enhancements
@@ -274,8 +288,12 @@ Only include sessions that were genuinely performed using the Code0 VS Code exte
 
 Additional project documentation is available in the `docs/` directory:
 
-- `TEST_PLAN.md` – Manual testing scenarios and verification.
-- `AI_USAGE_LOG.md` – Actual AI-assisted development sessions.
+- [TEST_PLAN.md](./docs/TEST_PLAN.md) – Manual testing scenarios and verification.
+- [ASSESSMENT_APPROACH.md](./docs/ASSESSMENT_APPROACH.md) – Assessment approach and development decisions.
+- [DEMO_SCRIPT.md](./docs/DEMO_SCRIPT.md) – Application demonstration workflow.
+- [PROJECT_WALKTHROUGH.md](./docs/PROJECT_WALKTHROUGH.md) – Project implementation walkthrough.
+
+The Code0 development activity log is available at the project root: [AI_USAGE_LOG.md](./AI_USAGE_LOG.md).
 
 ## License
 
