@@ -1,16 +1,21 @@
 import { body } from 'express-validator';
-import User from '../models/User.js';
+import User, { isPasswordWithinBcryptLimit } from '../models/User.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { createToken } from '../utils/token.js';
 
 export const registerRules = [
   body('name').trim().isLength({ min: 2, max: 60 }).withMessage('Name must contain 2–60 characters.'),
   body('email').trim().isEmail().withMessage('Enter a valid email address.'),
-  body('password').isLength({ min: 8 }).withMessage('Password must contain at least 8 characters.')
+  body('password')
+    .isLength({ min: 8 }).withMessage('Password must contain at least 8 characters.')
+    .custom(isPasswordWithinBcryptLimit).withMessage('Password must be no more than 72 UTF-8 bytes.')
 ];
 export const loginRules = [
   body('email').trim().isEmail().withMessage('Enter a valid email address.'),
-  body('password').notEmpty().withMessage('Password is required.')
+  body('password')
+    .notEmpty().withMessage('Password is required.')
+    .bail()
+    .custom(isPasswordWithinBcryptLimit).withMessage('Password must be no more than 72 UTF-8 bytes.')
 ];
 
 export const register = asyncHandler(async (req, res) => {

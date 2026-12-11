@@ -6,3 +6,6 @@ client/dist/
 coverage/
 .DS_Store
 *.log
+
+# Local CodeZero metadata
+.code0/

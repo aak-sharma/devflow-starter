@@ -155,4 +155,50 @@ describe('DevFlow API', () => {
       .send({ title: 'Bad status task', status: 'blocked' });
     assert.equal(invalid.status, 400);
   });
+
+  test('accepts passwords of 72 UTF-8 bytes', async () => {
+    const password = '€'.repeat(24);
+    assert.equal(Buffer.byteLength(password, 'utf8'), 72);
+
+    const registered = await request(app)
+      .post('/api/auth/register')
+      .send({ name: 'Boundary User', email: 'boundary@example.com', password });
+    assert.equal(registered.status, 201);
+
+    const loggedIn = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'boundary@example.com', password });
+    assert.equal(loggedIn.status, 200);
+  });
+
+  test('rejects registration passwords exceeding 72 UTF-8 bytes', async () => {
+    const password = '€'.repeat(25);
+    assert.equal(Buffer.byteLength(password, 'utf8'), 75);
+
+    const response = await request(app)
+      .post('/api/auth/register')
+      .send({ name: 'Oversized User', email: 'oversized@example.com', password });
+    assert.equal(response.status, 400);
+    assert.ok(response.body.errors.some(error =>
+      error.field === 'password' && error.message === 'Password must be no more than 72 UTF-8 bytes.'
+    ));
+  });
+
+  test('rejects oversized login passwords sharing the first 72 bytes with a valid password', async () => {
+    const password = 'a'.repeat(72);
+    const registered = await request(app)
+      .post('/api/auth/register')
+      .send({ name: 'Login Boundary', email: 'login-boundary@example.com', password });
+    assert.equal(registered.status, 201);
+
+    const oversizedPassword = `${password}b`;
+    assert.equal(Buffer.byteLength(oversizedPassword, 'utf8'), 73);
+    const login = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'login-boundary@example.com', password: oversizedPassword });
+    assert.equal(login.status, 400);
+    assert.ok(login.body.errors.some(error =>
+      error.field === 'password' && error.message === 'Password must be no more than 72 UTF-8 bytes.'
+    ));
+  });
 });
